@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chika Finance Hub — Personal Finance & Multi-Wallet</title>
+
+    <!-- PWA Configuration & App Icons -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#EC4899">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Chika Finance">
+    <link rel="icon" type="image/png" href="/icons/icon-512.png">
+    <link rel="icon" type="image/svg+xml" href="/icons/icon-logo.svg">
+    <link rel="apple-touch-icon" href="/icons/icon-512.png">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -141,6 +152,13 @@
         .animate-shake {
             animation: shake 0.4s ease-in-out;
         }
+
+        /* Zero-delay touch response for PIN numpad */
+        .numpad-btn {
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
     </style>
 </head>
 
@@ -149,11 +167,8 @@
     <!-- ========================================================================= -->
     <!-- 0. SECURITY LOCK SCREEN (PIN Auth Only & Tiered Lockout) -->
     <!-- ========================================================================= -->
-    <div id="auth-lock-overlay" class="fixed inset-0 z-[200] bg-[#07090E]/95 backdrop-blur-2xl flex items-center justify-center p-4">
-        <div class="glass-card max-w-sm w-full p-6 md:p-8 rounded-3xl border border-pink-500/20 shadow-2xl shadow-pink-500/10 text-center relative overflow-hidden bg-[#100b16]/90">
-            <!-- Glow background accents -->
-            <div class="absolute -top-24 -left-24 w-48 h-48 bg-pink-500/15 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-rose-500/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div id="auth-lock-overlay" class="fixed inset-0 z-[200] bg-[#07090E]/98 flex items-center justify-center p-4">
+        <div class="max-w-sm w-full p-6 md:p-8 rounded-3xl border border-pink-500/25 shadow-2xl shadow-pink-500/10 text-center relative overflow-hidden bg-[#120b18]">
 
             <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-pink-500/20 to-rose-500/20 border border-pink-500/30 flex items-center justify-center text-pink-400 shadow-lg shadow-pink-500/10">
                 <i data-lucide="lock" class="w-7 h-7"></i>
@@ -177,27 +192,27 @@
 
             <!-- PIN Display Dots -->
             <div id="pin-display" class="flex justify-center gap-3.5 my-3">
-                <div class="pin-dot w-4 h-4 rounded-full border-2 border-pink-400/30 transition-all duration-200"></div>
-                <div class="pin-dot w-4 h-4 rounded-full border-2 border-pink-400/30 transition-all duration-200"></div>
-                <div class="pin-dot w-4 h-4 rounded-full border-2 border-pink-400/30 transition-all duration-200"></div>
-                <div class="pin-dot w-4 h-4 rounded-full border-2 border-pink-400/30 transition-all duration-200"></div>
+                <div class="pin-dot w-4 h-4 rounded-full border-2 border-pink-400/30 transition-transform duration-75"></div>
+                <div class="pin-dot w-4 h-4 rounded-full border-2 border-pink-400/30 transition-transform duration-75"></div>
+                <div class="pin-dot w-4 h-4 rounded-full border-2 border-pink-400/30 transition-transform duration-75"></div>
+                <div class="pin-dot w-4 h-4 rounded-full border-2 border-pink-400/30 transition-transform duration-75"></div>
             </div>
             <div id="pin-error-msg" class="text-xs text-rose-400 min-h-[1.25rem] mb-2 font-medium"></div>
 
             <!-- Numpad -->
-            <div id="pin-numpad-grid" class="grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto mb-4 transition-opacity duration-200">
-                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-all cursor-pointer shadow-sm" data-num="1">1</button>
-                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-all cursor-pointer shadow-sm" data-num="2">2</button>
-                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-all cursor-pointer shadow-sm" data-num="3">3</button>
-                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-all cursor-pointer shadow-sm" data-num="4">4</button>
-                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-all cursor-pointer shadow-sm" data-num="5">5</button>
-                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-all cursor-pointer shadow-sm" data-num="6">6</button>
-                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-all cursor-pointer shadow-sm" data-num="7">7</button>
-                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-all cursor-pointer shadow-sm" data-num="8">8</button>
-                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-all cursor-pointer shadow-sm" data-num="9">9</button>
-                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-rose-500/20 text-xs font-semibold text-rose-400 border border-white/5 hover:border-rose-500/30 transition-all flex items-center justify-center cursor-pointer" id="btn-pin-clear">Hapus</button>
-                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-all cursor-pointer shadow-sm" data-num="0">0</button>
-                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 text-pink-300 border border-white/5 hover:border-pink-500/30 transition-all flex items-center justify-center cursor-pointer" id="btn-pin-back">
+            <div id="pin-numpad-grid" class="grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto mb-4">
+                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-transform duration-75 cursor-pointer shadow-sm" data-num="1">1</button>
+                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-transform duration-75 cursor-pointer shadow-sm" data-num="2">2</button>
+                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-transform duration-75 cursor-pointer shadow-sm" data-num="3">3</button>
+                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-transform duration-75 cursor-pointer shadow-sm" data-num="4">4</button>
+                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-transform duration-75 cursor-pointer shadow-sm" data-num="5">5</button>
+                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-transform duration-75 cursor-pointer shadow-sm" data-num="6">6</button>
+                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-transform duration-75 cursor-pointer shadow-sm" data-num="7">7</button>
+                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-transform duration-75 cursor-pointer shadow-sm" data-num="8">8</button>
+                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-transform duration-75 cursor-pointer shadow-sm" data-num="9">9</button>
+                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-rose-500/20 text-xs font-semibold text-rose-400 border border-white/5 hover:border-rose-500/30 transition-transform duration-75 flex items-center justify-center cursor-pointer" id="btn-pin-clear">Hapus</button>
+                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 active:scale-95 text-base font-bold text-pink-100 border border-white/5 hover:border-pink-500/30 transition-transform duration-75 cursor-pointer shadow-sm" data-num="0">0</button>
+                <button type="button" class="numpad-btn p-3.5 rounded-2xl bg-white/5 hover:bg-pink-500/20 text-pink-300 border border-white/5 hover:border-pink-500/30 transition-transform duration-75 flex items-center justify-center cursor-pointer" id="btn-pin-back">
                     <i data-lucide="delete" class="w-4 h-4 pointer-events-none"></i>
                 </button>
             </div>
@@ -222,14 +237,12 @@
         <!-- MOBILE SIDEBAR BACKDROP OVERLAY -->
     <div id="mobile-sidebar-backdrop" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden lg:hidden transition-opacity duration-300 opacity-0 cursor-pointer"></div>
 
-    <!-- APP SIDEBAR (Desktop Fixed + Mobile Slide-In from Left) -->
-    <aside id="sidebar-app" class="fixed inset-y-0 left-0 z-50 w-72 flex flex-col border-r border-white/5 bg-[#0A0D14]/95 backdrop-blur-2xl p-6 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:h-screen shadow-2xl lg:shadow-none">
+    <!-- APP SIDEBAR (Desktop Sticky Fixed + Mobile Slide-In from Left) -->
+    <aside id="sidebar-app" class="fixed inset-y-0 left-0 z-50 w-72 flex flex-col border-r border-white/5 bg-[#0A0D14]/95 backdrop-blur-2xl p-6 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:overflow-y-auto shadow-2xl lg:shadow-none">
             <!-- App Logo / Brand -->
             <div class="flex items-center justify-between mb-8">
                 <div class="flex items-center gap-3 cursor-pointer nav-switch-link group" data-tab="tab-profile" title="Klik untuk edit nama & profil">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pink-500 to-rose-400 flex items-center justify-center text-white font-black shadow-lg shadow-pink-500/20 group-hover:scale-105 transition-transform">
-                        <i data-lucide="wallet-cards" class="w-5 h-5"></i>
-                    </div>
+                    <img src="icons/icon-192.png" onerror="this.onerror=null; this.src='icons/icon-logo.svg';" alt="Logo" class="app-brand-logo w-10 h-10 rounded-2xl object-cover border border-pink-500/30 shadow-lg shadow-pink-500/20 group-hover:scale-105 transition-transform flex-shrink-0">
                     <div>
                         <h1 class="font-bold text-base tracking-tight leading-none text-white group-hover:text-pink-300 transition-colors app-brand-title">Chika Finance</h1>
                         <span class="text-[10px] text-pink-400 font-medium group-hover:underline app-brand-subtitle">Multi-Wallet Hub 💖</span>
@@ -296,6 +309,11 @@
 
             <!-- Bottom Actions -->
             <div class="pt-6 border-t border-white/5 space-y-2">
+                <!-- Install PWA Button -->
+                <button id="btn-install-pwa" type="button" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold text-pink-300 bg-pink-500/10 hover:bg-pink-500/20 border border-pink-500/25 transition-all cursor-pointer">
+                    <i data-lucide="smartphone" class="w-4 h-4 text-pink-400"></i>
+                    <span>Install Aplikasi (PWA)</span>
+                </button>
                 <!-- Return to Planner -->
                 <a href="index.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-medium text-gray-400 hover:text-purple-400 hover:bg-purple-500/10 transition-all">
                     <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
@@ -320,9 +338,7 @@
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
                     <div class="flex items-center gap-2.5 cursor-pointer nav-switch-link group" data-tab="tab-profile" title="Klik untuk edit profil & judul aplikasi">
-                        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-pink-500 to-rose-400 flex items-center justify-center text-white font-bold shadow-md shadow-pink-500/20 group-hover:scale-105 transition-transform">
-                            <i data-lucide="wallet-cards" class="w-4 h-4"></i>
-                        </div>
+                        <img src="icons/icon-192.png" onerror="this.onerror=null; this.src='icons/icon-logo.svg';" alt="Logo" class="app-brand-logo w-8 h-8 rounded-xl object-cover border border-pink-500/30 shadow-md shadow-pink-500/20 group-hover:scale-105 transition-transform flex-shrink-0">
                         <div>
                             <div class="font-bold text-sm tracking-tight leading-none text-white group-hover:text-pink-300 transition-colors app-brand-title">Chika Finance</div>
                             <span class="text-[9px] text-pink-400 font-semibold app-brand-subtitle">Multi-Wallet Hub 💖</span>
@@ -573,17 +589,17 @@
                     </div>
 
                     <!-- Filter Control Bar -->
-                    <div class="glass-card p-4 rounded-2xl space-y-3">
+                    <div class="glass-card p-4 rounded-2xl border border-pink-500/20 space-y-3.5">
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
                             <!-- Search Query -->
                             <div class="relative md:col-span-2">
-                                <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500"></i>
-                                <input type="text" id="tx-search-input" placeholder="Cari catatan, keterangan, atau nominal..." class="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-xs text-white focus:outline-none focus:border-emerald-500/50">
+                                <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-300/60"></i>
+                                <input type="text" id="tx-search-input" placeholder="Cari catatan, keterangan, atau nominal..." class="w-full bg-[#170e20] border border-pink-500/20 rounded-xl py-2.5 pl-10 pr-4 text-xs text-white focus:outline-none focus:border-pink-500/50">
                             </div>
 
                             <!-- Filter Wallet -->
                             <div>
-                                <select id="filter-wallet-select" class="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-3 text-xs text-gray-200 focus:outline-none focus:border-emerald-500/50">
+                                <select id="filter-wallet-select" class="w-full bg-[#170e20] border border-pink-500/20 rounded-xl py-2.5 px-3 text-xs text-gray-200 focus:outline-none focus:border-pink-500/50">
                                     <option value="all">Semua Dompet</option>
                                     <option value="w_cash">Cash</option>
                                     <option value="w_dana">DANA</option>
@@ -593,7 +609,7 @@
 
                             <!-- Filter Type -->
                             <div>
-                                <select id="filter-type-select" class="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-3 text-xs text-gray-200 focus:outline-none focus:border-emerald-500/50">
+                                <select id="filter-type-select" class="w-full bg-[#170e20] border border-pink-500/20 rounded-xl py-2.5 px-3 text-xs text-gray-200 focus:outline-none focus:border-pink-500/50">
                                     <option value="all">Semua Jenis</option>
                                     <option value="income">🟢 Pemasukan (Income)</option>
                                     <option value="expense">🔴 Pengeluaran (Expense)</option>
@@ -602,27 +618,81 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/5 text-xs text-gray-400">
-                            <div class="flex items-center gap-2">
-                                <span>Kategori:</span>
-                                <select id="filter-category-select" class="bg-white/5 border border-white/10 rounded-lg py-1 px-2 text-xs text-gray-300">
-                                    <option value="all">Semua Kategori</option>
-                                    <option value="Makanan & Minuman">Makanan & Minuman</option>
-                                    <option value="Transportasi">Transportasi</option>
-                                    <option value="Belanja">Belanja</option>
-                                    <option value="Skincare & Perawatan">Skincare & Perawatan</option>
-                                    <option value="Tagihan & Langganan">Tagihan & Langganan</option>
-                                    <option value="Hiburan & Rekreasi">Hiburan & Rekreasi</option>
-                                    <option value="Kesehatan">Kesehatan</option>
-                                    <option value="Edukasi">Edukasi</option>
-                                    <option value="Gaji & Pendapatan">Gaji & Pendapatan</option>
-                                    <option value="Transfer Antar-Dompet">Transfer Antar-Dompet</option>
-                                    <option value="Lainnya">Lainnya</option>
-                                </select>
+                        <!-- Quick Date Presets -->
+                        <div class="pt-2 border-t border-pink-500/10 space-y-2.5">
+                            <div class="flex flex-wrap items-center gap-1.5" id="tx-date-preset-pills">
+                                <span class="text-[11px] text-pink-200/70 font-medium mr-1 flex items-center gap-1">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-pink-400"></i> Waktu:
+                                </span>
+                                <button type="button" class="tx-period-pill active px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-pink-500/25 text-pink-200 border border-pink-500/40 transition-all cursor-pointer" data-period="all">Semua</button>
+                                <button type="button" class="tx-period-pill px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white/5 text-gray-300 border border-white/10 hover:border-pink-500/30 transition-all cursor-pointer" data-period="today">Hari Ini</button>
+                                <button type="button" class="tx-period-pill px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white/5 text-gray-300 border border-white/10 hover:border-pink-500/30 transition-all cursor-pointer" data-period="3days">3 Hari Terakhir</button>
+                                <button type="button" class="tx-period-pill px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white/5 text-gray-300 border border-white/10 hover:border-pink-500/30 transition-all cursor-pointer" data-period="7days">7 Hari Terakhir</button>
+                                <button type="button" class="tx-period-pill px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white/5 text-gray-300 border border-white/10 hover:border-pink-500/30 transition-all cursor-pointer" data-period="this_month">Bulan Ini</button>
+                                <button type="button" class="tx-period-pill px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white/5 text-gray-300 border border-white/10 hover:border-pink-500/30 transition-all cursor-pointer" data-period="this_year">Tahun Ini</button>
+                                <button type="button" class="tx-period-pill px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white/5 text-gray-300 border border-white/10 hover:border-pink-500/30 transition-all cursor-pointer" data-period="custom">📅 Tahun / Bulan / Minggu</button>
                             </div>
 
-                            <div id="tx-count-indicator" class="font-mono text-emerald-400">
-                                Menampilkan 0 transaksi
+                            <!-- Detailed Year / Month / Week Selectors -->
+                            <div id="tx-custom-period-row" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-pink-500/5 border border-pink-500/20">
+                                <div class="space-y-1">
+                                    <label class="text-[10px] font-semibold text-pink-300 uppercase tracking-wider">Tahun</label>
+                                    <select id="filter-year-select" class="w-full bg-[#170e20] border border-pink-500/25 rounded-xl py-2 px-3 text-xs text-gray-200 focus:outline-none focus:border-pink-500/60">
+                                        <option value="all">Semua Tahun</option>
+                                    </select>
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="text-[10px] font-semibold text-pink-300 uppercase tracking-wider">Bulan</label>
+                                    <select id="filter-month-select" class="w-full bg-[#170e20] border border-pink-500/25 rounded-xl py-2 px-3 text-xs text-gray-200 focus:outline-none focus:border-pink-500/60">
+                                        <option value="all">Semua Bulan</option>
+                                        <option value="0">Januari</option>
+                                        <option value="1">Februari</option>
+                                        <option value="2">Maret</option>
+                                        <option value="3">April</option>
+                                        <option value="4">Mei</option>
+                                        <option value="5">Juni</option>
+                                        <option value="6">Juli</option>
+                                        <option value="7">Agustus</option>
+                                        <option value="8">September</option>
+                                        <option value="9">Oktober</option>
+                                        <option value="10">November</option>
+                                        <option value="11">Desember</option>
+                                    </select>
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="text-[10px] font-semibold text-pink-300 uppercase tracking-wider">Minggu ke-</label>
+                                    <select id="filter-week-select" class="w-full bg-[#170e20] border border-pink-500/25 rounded-xl py-2 px-3 text-xs text-gray-200 focus:outline-none focus:border-pink-500/60">
+                                        <option value="all">Semua Minggu</option>
+                                        <option value="1">Minggu ke-1 (Tgl 1–7)</option>
+                                        <option value="2">Minggu ke-2 (Tgl 8–14)</option>
+                                        <option value="3">Minggu ke-3 (Tgl 15–21)</option>
+                                        <option value="4">Minggu ke-4 (Tgl 22–28)</option>
+                                        <option value="5">Minggu ke-5 (Tgl 29–31)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-pink-500/10 text-xs text-gray-400">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div class="flex items-center gap-2">
+                                    <span>Kategori:</span>
+                                    <select id="filter-category-select" class="bg-[#170e20] border border-pink-500/20 rounded-lg py-1 px-2 text-xs text-gray-300">
+                                        <option value="all">Semua Kategori</option>
+                                    </select>
+                                </div>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer text-pink-200/80 hover:text-pink-200 select-none">
+                                    <input type="checkbox" id="filter-has-receipt" class="rounded border-pink-500/40 bg-[#170e20] text-pink-500 focus:ring-pink-500/40">
+                                    <span>🧾 Ada Struk</span>
+                                </label>
+                                <button type="button" id="btn-reset-tx-filters" class="text-[11px] text-pink-400 hover:text-pink-300 hover:underline cursor-pointer">Reset Filter</button>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div id="tx-filtered-summary" class="text-[11px] font-mono text-pink-200/80 hidden sm:flex items-center gap-2"></div>
+                                <div id="tx-count-indicator" class="font-mono text-emerald-400 font-semibold">
+                                    Menampilkan 0 transaksi
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -894,9 +964,7 @@
 
                                 <!-- Simulated Topbar Header Box -->
                                 <div class="p-4 rounded-2xl bg-[#0A0D14] border border-pink-500/30 shadow-inner flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pink-500 to-rose-400 flex items-center justify-center text-white font-bold shadow-md shadow-pink-500/20 shrink-0">
-                                        <i data-lucide="wallet-cards" class="w-5 h-5"></i>
-                                    </div>
+                                    <img id="preview-profile-logo" src="icons/icon-192.png" onerror="this.onerror=null; this.src='icons/icon-logo.svg';" alt="Logo" class="w-10 h-10 rounded-2xl object-cover border border-pink-500/30 shadow-md shadow-pink-500/20 shrink-0">
                                     <div class="min-w-0 flex-1">
                                         <div id="preview-profile-title" class="font-bold text-base text-white tracking-tight leading-tight truncate">Chika Finance</div>
                                         <div id="preview-profile-subtitle" class="text-[11px] text-pink-400 font-semibold truncate">Multi-Wallet Hub 💖</div>
@@ -932,6 +1000,32 @@
                                 </div>
 
                                 <form id="form-app-profile" class="space-y-5">
+                                    <!-- Custom Logo / Profile Photo Upload -->
+                                    <div class="space-y-2">
+                                        <label class="text-xs font-medium text-pink-200/80 flex items-center justify-between">
+                                            <span>Foto Profil / Logo Header</span>
+                                            <span class="text-[10px] text-pink-400 font-mono">Auto-kompres</span>
+                                        </label>
+                                        <input type="hidden" id="form-profile-logo" value="">
+                                        <input type="file" id="form-profile-logo-file" accept="image/*" class="hidden">
+                                        <div class="flex flex-wrap items-center gap-3 p-3.5 rounded-2xl bg-[#170e20] border border-pink-500/25">
+                                            <img id="form-profile-logo-thumb" src="icons/icon-192.png" onerror="this.onerror=null; this.src='icons/icon-logo.svg';" alt="Logo Saat Ini" class="w-12 h-12 rounded-2xl object-cover border border-pink-500/30 shadow-md flex-shrink-0">
+                                            <div class="flex-1 min-w-[150px]">
+                                                <div class="text-xs font-semibold text-white">Ganti Foto / Logo Aplikasi</div>
+                                                <div class="text-[10px] text-pink-200/50">Tampil di pojok kiri atas & header HP</div>
+                                            </div>
+                                            <div class="flex items-center gap-2">
+                                                <button type="button" id="btn-pick-profile-logo" class="px-3.5 py-2 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 border border-pink-500/40 text-pink-200 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer">
+                                                    <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                                                    <span>Upload Foto</span>
+                                                </button>
+                                                <button type="button" id="btn-reset-profile-logo" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-medium transition-all cursor-pointer" title="Pakai Logo Bawaan">
+                                                    Default
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div class="space-y-1.5">
                                         <label class="text-xs font-medium text-pink-200/80 flex items-center justify-between">
                                             <span>Nama / Judul Aplikasi Header <span class="text-rose-400 font-bold">*</span></span>
@@ -988,8 +1082,8 @@
     <!-- ========================================================================= -->
 
     <!-- MODAL A: TAMBAH / CATAT TRANSAKSI (Manual & Transfer Antar-Dompet) -->
-    <div id="modal-transaction" class="fixed inset-0 z-[150] bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
-        <div class="glass-card max-w-lg w-full p-6 md:p-8 rounded-3xl border border-pink-500/30 shadow-2xl shadow-pink-950/60 relative overflow-visible bg-[#120a1a]/95">
+    <div id="modal-transaction" class="fixed inset-0 z-[150] bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-card max-w-lg w-full p-6 md:p-8 rounded-3xl border border-pink-500/30 shadow-2xl shadow-pink-950/60 relative overflow-visible bg-[#120a1a]/95 my-auto max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-6">
                 <div>
                     <h3 id="modal-tx-title" class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
@@ -1092,6 +1186,46 @@
                 <div class="space-y-1">
                     <label class="text-xs font-medium text-pink-200/80">Tanggal</label>
                     <input type="date" id="form-tx-date" class="w-full bg-[#170e20] border border-pink-500/25 rounded-2xl p-3.5 text-xs text-white focus:outline-none focus:border-pink-500/60 focus:ring-1 focus:ring-pink-500/40">
+                </div>
+
+                <!-- Upload Struk / Bukti Transaksi (Opsional) -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-medium text-pink-200/80 flex items-center gap-1.5">
+                            <span>🧾 Upload Struk / Bukti</span>
+                            <span class="text-[10px] text-pink-300/60 font-normal">(Opsional, auto-kompres)</span>
+                        </label>
+                        <span id="tx-receipt-size-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-mono border border-emerald-500/25"></span>
+                    </div>
+
+                    <input type="hidden" id="form-tx-receipt" value="">
+                    <input type="file" id="form-tx-receipt-file" accept="image/*" class="hidden">
+                    <input type="file" id="form-tx-receipt-camera" accept="image/*" capture="environment" class="hidden">
+
+                    <div id="tx-receipt-upload-buttons" class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="btn-pick-receipt-gallery" class="py-3 px-3 rounded-2xl bg-[#170e20] hover:bg-pink-500/15 border border-dashed border-pink-500/35 hover:border-pink-400 text-xs font-semibold text-pink-200 flex items-center justify-center gap-2 transition-all cursor-pointer">
+                            <i data-lucide="image-plus" class="w-4 h-4 text-pink-400"></i>
+                            <span>Pilih Galeri</span>
+                        </button>
+                        <button type="button" id="btn-pick-receipt-camera" class="py-3 px-3 rounded-2xl bg-[#170e20] hover:bg-rose-500/15 border border-dashed border-rose-500/35 hover:border-rose-400 text-xs font-semibold text-rose-200 flex items-center justify-center gap-2 transition-all cursor-pointer">
+                            <i data-lucide="camera" class="w-4 h-4 text-rose-400"></i>
+                            <span>Foto Struk</span>
+                        </button>
+                    </div>
+
+                    <!-- Preview Container -->
+                    <div id="tx-receipt-preview-box" class="hidden p-2.5 rounded-2xl bg-[#170e20] border border-pink-500/30 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img id="tx-receipt-preview-img" src="" alt="Preview Struk" class="w-14 h-14 object-cover rounded-xl border border-pink-500/25 cursor-pointer flex-shrink-0" title="Klik untuk perbesar">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-pink-200 truncate">Struk Terlampir 🧾</div>
+                                <div class="text-[10px] text-pink-300/60" id="tx-receipt-preview-info">Siap disimpan</div>
+                            </div>
+                        </div>
+                        <button type="button" id="btn-remove-tx-receipt" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 transition-all cursor-pointer flex-shrink-0" title="Hapus Struk">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="pt-4 flex gap-3">
@@ -1383,10 +1517,22 @@
             title: "Chika Finance",
             subtitle: "Multi-Wallet Hub 💖",
             ownerName: "Arsinta Chick Alfionita",
-            bio: "Kelola keuangan rapi, hemat, dan terencana ✨"
+            bio: "Kelola keuangan rapi, hemat, dan terencana ✨",
+            logoUrl: ""
         };
 
         let currentAppProfile = { ...DEFAULT_APP_PROFILE };
+
+        function applyAppLogoToUI(logoUrl) {
+            const effectiveSrc = logoUrl || 'icons/icon-192.png';
+            document.querySelectorAll('.app-brand-logo').forEach(img => { img.src = effectiveSrc; });
+            const prevLogo = document.getElementById('preview-profile-logo');
+            const thumbLogo = document.getElementById('form-profile-logo-thumb');
+            const hiddenLogo = document.getElementById('form-profile-logo');
+            if (prevLogo) prevLogo.src = effectiveSrc;
+            if (thumbLogo) thumbLogo.src = effectiveSrc;
+            if (hiddenLogo) hiddenLogo.value = logoUrl || '';
+        }
 
         onValue(ref(db, 'app_profile'), snapshot => {
             const data = snapshot.val();
@@ -1401,10 +1547,12 @@
             const subtitle = currentAppProfile.subtitle || 'Multi-Wallet Hub 💖';
             const owner = currentAppProfile.ownerName || 'Arsinta Chick Alfionita';
             const bio = currentAppProfile.bio || 'Kelola keuangan rapi, hemat, dan terencana ✨';
+            const logoUrl = currentAppProfile.logoUrl || '';
 
-            // 1. Update all header title & subtitle elements across desktop & mobile
+            // 1. Update all header title, subtitle & logo elements across desktop & mobile
             document.querySelectorAll('.app-brand-title').forEach(el => { el.textContent = title; });
             document.querySelectorAll('.app-brand-subtitle').forEach(el => { el.textContent = subtitle; });
+            applyAppLogoToUI(logoUrl);
             document.title = `${title} — Personal Finance & Multi-Wallet`;
 
             // 2. Update preview card in Profile Tab
@@ -1595,24 +1743,8 @@
                 localStorage.setItem('chika_lockout_tier', 0);
                 localStorage.removeItem('chika_lockout_until');
 
-                if (navigator.vibrate) navigator.vibrate([40, 40]);
-
-                if (window.Swal) {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'PIN Benar! 💖',
-                        text: 'Selamat datang di Brankas Arsinta...',
-                        timer: 800,
-                        showConfirmButton: false,
-                        background: '#140c1a',
-                        color: '#fdf2f8',
-                        customClass: { popup: 'rounded-3xl border border-pink-500/30' }
-                    }).then(() => {
-                        unlockApp();
-                    });
-                } else {
-                    unlockApp();
-                }
+                if (navigator.vibrate) navigator.vibrate(25);
+                unlockApp();
             } else {
                 let fails = parseInt(localStorage.getItem('chika_fail_count') || "0", 10) + 1;
                 localStorage.setItem('chika_fail_count', fails);
@@ -1635,19 +1767,17 @@
                             pinErrorMsg.textContent = `❌ PIN salah! Sisa percobaan: ${remaining}x`;
                         }
                     }
-                }, 400);
+                }, 250);
             }
         }
 
         function unlockApp() {
             sessionStorage.setItem('chika_finance_auth', 'granted');
-            lockOverlay.classList.add('opacity-0', 'transition-opacity', 'duration-300');
-            setTimeout(() => {
-                lockOverlay.classList.add('hidden');
-                lockOverlay.style.display = 'none';
-                lockOverlay.classList.remove('opacity-0');
+            lockOverlay.classList.add('hidden');
+            lockOverlay.style.display = 'none';
+            requestAnimationFrame(() => {
                 renderAll();
-            }, 300);
+            });
         }
 
         // Change PIN shortcut from lock screen
@@ -1744,13 +1874,38 @@
             }
         }
 
-        // Click & Touch event delegation for numpad
+        // Instant pointerdown delegation for zero-lag numpad response
+        let lastNumpadTouchTs = 0;
+        document.addEventListener('pointerdown', (e) => {
+            const numBtn = e.target.closest('.numpad-btn[data-num]');
+            if (numBtn) {
+                e.preventDefault();
+                lastNumpadTouchTs = Date.now();
+                handlePinInput(numBtn.dataset.num);
+                return;
+            }
+            if (e.target.closest('#btn-pin-back')) {
+                e.preventDefault();
+                lastNumpadTouchTs = Date.now();
+                handlePinBackspace();
+                return;
+            }
+            if (e.target.closest('#btn-pin-clear')) {
+                e.preventDefault();
+                lastNumpadTouchTs = Date.now();
+                handlePinReset();
+                return;
+            }
+        });
+
         document.addEventListener('click', (e) => {
             if (e.target.closest('#btn-finance-change-pin')) {
                 e.preventDefault();
                 promptChangePinFinance();
                 return;
             }
+            // Fallback for keyboard-triggered click (e.g. accessibility Enter/Space), skip if handled by pointerdown
+            if (Date.now() - lastNumpadTouchTs < 400) return;
             const numBtn = e.target.closest('.numpad-btn[data-num]');
             if (numBtn) {
                 e.preventDefault();
@@ -2308,6 +2463,10 @@
                 ? `${tx.walletName || 'Asal'} ➔ ${tx.targetWalletName || 'Tujuan'}`
                 : (tx.walletName || 'Dompet');
 
+            const receiptBtn = tx.receiptUrl
+                ? `<button type="button" onclick="event.stopPropagation(); window.viewTxReceipt('${tx.id}')" class="px-1.5 py-0.5 rounded-md bg-pink-500/15 hover:bg-pink-500/30 text-pink-300 border border-pink-500/25 font-semibold text-[10px] inline-flex items-center gap-1 cursor-pointer transition-all" title="Lihat Struk">🧾 Struk</button>`
+                : '';
+
             return `
                 <div class="p-3.5 rounded-2xl bg-white/5 hover:bg-white/[0.08] transition-all flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
@@ -2315,7 +2474,10 @@
                             <i data-lucide="${icon}" class="w-4 h-4"></i>
                         </div>
                         <div class="min-w-0">
-                            <div class="font-semibold text-xs text-white truncate">${tx.notes || tx.category || 'Transaksi'}</div>
+                            <div class="font-semibold text-xs text-white truncate flex items-center gap-1.5">
+                                <span class="truncate">${tx.notes || tx.category || 'Transaksi'}</span>
+                                ${receiptBtn}
+                            </div>
                             <div class="flex items-center gap-2 text-[10px] text-gray-400">
                                 <span class="px-1.5 py-0.5 rounded bg-white/5 font-mono text-gray-300">${walletTag}</span>
                                 <span>•</span>
@@ -2331,31 +2493,121 @@
             `;
         }
 
+        let activeTxPeriod = 'all';
+
+        function getTxDateObj(tx) {
+            if (tx.date && /^\d{4}-\d{2}-\d{2}$/.test(tx.date)) {
+                const [y, m, d] = tx.date.split('-').map(Number);
+                return new Date(y, m - 1, d);
+            }
+            if (tx.createdAt) {
+                const dt = new Date(tx.createdAt);
+                return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+            }
+            return null;
+        }
+
+        function populateYearFilterOptions() {
+            const yearSel = document.getElementById('filter-year-select');
+            if (!yearSel) return;
+            const prev = yearSel.value || 'all';
+            const years = new Set([new Date().getFullYear()]);
+            allTransactions.forEach(tx => {
+                const d = getTxDateObj(tx);
+                if (d && !isNaN(d.getTime())) years.add(d.getFullYear());
+            });
+            const sortedYears = Array.from(years).sort((a, b) => b - a);
+            let html = '<option value="all">Semua Tahun</option>';
+            sortedYears.forEach(y => {
+                html += `<option value="${y}">${y}</option>`;
+            });
+            yearSel.innerHTML = html;
+            if (prev !== 'all' && sortedYears.includes(Number(prev))) {
+                yearSel.value = prev;
+            }
+        }
+
         // 3. Transactions Table Render with Filter & CRUD Actions
         function renderTransactions() {
             const tableBody = document.getElementById('transactions-table-body');
             if (!tableBody) return;
 
+            populateYearFilterOptions();
+
             const searchVal = (document.getElementById('tx-search-input')?.value || "").toLowerCase();
             const walletFilter = document.getElementById('filter-wallet-select')?.value || "all";
             const typeFilter = document.getElementById('filter-type-select')?.value || "all";
             const catFilter = document.getElementById('filter-category-select')?.value || "all";
+            const hasReceiptOnly = document.getElementById('filter-has-receipt')?.checked || false;
+
+            const yearFilter = document.getElementById('filter-year-select')?.value || "all";
+            const monthFilter = document.getElementById('filter-month-select')?.value || "all";
+            const weekFilter = document.getElementById('filter-week-select')?.value || "all";
+
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const start3Days = new Date(todayStart);
+            start3Days.setDate(start3Days.getDate() - 2); // hari ini + 2 hari sebelumnya = 3 hari terakhir
+            const start7Days = new Date(todayStart);
+            start7Days.setDate(start7Days.getDate() - 6); // hari ini + 6 hari sebelumnya = 7 hari terakhir
 
             const filtered = allTransactions.filter(tx => {
                 const matchSearch = (tx.notes || "").toLowerCase().includes(searchVal) ||
                                     (tx.category || "").toLowerCase().includes(searchVal) ||
-                                    (tx.walletName || "").toLowerCase().includes(searchVal);
+                                    (tx.walletName || "").toLowerCase().includes(searchVal) ||
+                                    String(tx.amount || "").includes(searchVal);
                 const matchWallet = walletFilter === 'all' || tx.walletId === walletFilter || tx.targetWalletId === walletFilter;
                 const matchType = typeFilter === 'all' || tx.type === typeFilter;
                 const matchCat = catFilter === 'all' || tx.category === catFilter;
-                return matchSearch && matchWallet && matchType && matchCat;
+                const matchReceipt = !hasReceiptOnly || Boolean(tx.receiptUrl);
+
+                let matchPeriod = true;
+                const txDate = getTxDateObj(tx);
+                if (activeTxPeriod !== 'all') {
+                    if (!txDate || isNaN(txDate.getTime())) {
+                        matchPeriod = false;
+                    } else if (activeTxPeriod === 'today') {
+                        matchPeriod = txDate.getTime() === todayStart.getTime();
+                    } else if (activeTxPeriod === '3days') {
+                        matchPeriod = txDate >= start3Days && txDate <= todayStart;
+                    } else if (activeTxPeriod === '7days') {
+                        matchPeriod = txDate >= start7Days && txDate <= todayStart;
+                    } else if (activeTxPeriod === 'this_month') {
+                        matchPeriod = txDate.getFullYear() === now.getFullYear() && txDate.getMonth() === now.getMonth();
+                    } else if (activeTxPeriod === 'this_year') {
+                        matchPeriod = txDate.getFullYear() === now.getFullYear();
+                    } else if (activeTxPeriod === 'custom') {
+                        const matchY = yearFilter === 'all' || txDate.getFullYear() === Number(yearFilter);
+                        const matchM = monthFilter === 'all' || txDate.getMonth() === Number(monthFilter);
+                        let matchW = true;
+                        if (weekFilter !== 'all') {
+                            const dayOfMonth = txDate.getDate();
+                            const weekOfMonth = Math.min(5, Math.ceil(dayOfMonth / 7));
+                            matchW = weekOfMonth === Number(weekFilter);
+                        }
+                        matchPeriod = matchY && matchM && matchW;
+                    }
+                }
+
+                return matchSearch && matchWallet && matchType && matchCat && matchReceipt && matchPeriod;
             });
 
             const countIndicator = document.getElementById('tx-count-indicator');
             if (countIndicator) countIndicator.textContent = `Menampilkan ${filtered.length} transaksi`;
 
+            const summaryEl = document.getElementById('tx-filtered-summary');
+            if (summaryEl) {
+                let sumIn = 0;
+                let sumOut = 0;
+                filtered.forEach(t => {
+                    if (t.type === 'income') sumIn += (t.amount || 0);
+                    if (t.type === 'expense') sumOut += (t.amount || 0);
+                });
+                summaryEl.innerHTML = `<span class="text-emerald-400">+${formatRupiah(sumIn)}</span> <span class="text-gray-600">|</span> <span class="text-rose-400">-${formatRupiah(sumOut)}</span>`;
+            }
+
             if (filtered.length === 0) {
-                tableBody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-gray-500">Tidak ada transaksi yang cocok.</td></tr>`;
+                tableBody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-gray-500">Tidak ada transaksi yang cocok dengan filter ini.</td></tr>`;
                 return;
             }
 
@@ -2377,10 +2629,20 @@
                     ? `<span class="px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-300 font-mono">${tx.walletName} ➔ ${tx.targetWalletName}</span>`
                     : `<span class="px-2 py-0.5 rounded-md bg-white/5 text-gray-300 font-mono">${tx.walletName || '-'}</span>`;
 
+                const receiptActionBtn = tx.receiptUrl
+                    ? `<button onclick="window.viewTxReceipt('${tx.id}')" class="p-2 hover:bg-pink-500/20 rounded-xl text-pink-300 hover:text-pink-200 transition-all cursor-pointer" title="Lihat Struk Transaksi">
+                            <i data-lucide="receipt" class="w-4 h-4"></i>
+                       </button>`
+                    : '';
+
+                const receiptInlineBadge = tx.receiptUrl
+                    ? `<button type="button" onclick="window.viewTxReceipt('${tx.id}')" class="ml-1.5 px-1.5 py-0.5 rounded bg-pink-500/15 hover:bg-pink-500/30 text-pink-300 border border-pink-500/25 text-[10px] font-semibold cursor-pointer">🧾 Struk</button>`
+                    : '';
+
                 return `
                     <tr class="hover:bg-white/5 transition-colors">
                         <td class="py-4 px-6">
-                            <div class="font-semibold text-white">${tx.notes || '-'}</div>
+                            <div class="font-semibold text-white flex items-center flex-wrap gap-1">${tx.notes || '-'}${receiptInlineBadge}</div>
                             <span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded ${badgeClass}">${tx.type}</span>
                         </td>
                         <td class="py-4 px-6">${walletLabel}</td>
@@ -2389,6 +2651,7 @@
                         <td class="py-4 px-6 text-right ${amountClass} font-mono">${sign}${formatRupiah(tx.amount)}</td>
                         <td class="py-4 px-6 text-center">
                             <div class="flex items-center justify-center gap-1.5">
+                                ${receiptActionBtn}
                                 <button onclick="window.openEditTxModal('${tx.id}')" class="p-2 hover:bg-pink-500/20 rounded-xl text-gray-400 hover:text-pink-300 transition-all cursor-pointer" title="Edit Transaksi / Ganti Kategori">
                                     <i data-lucide="edit-3" class="w-4 h-4"></i>
                                 </button>
@@ -2405,12 +2668,49 @@
         }
 
         // Filter event listeners
-        ['tx-search-input', 'filter-wallet-select', 'filter-type-select', 'filter-category-select'].forEach(id => {
+        ['tx-search-input', 'filter-wallet-select', 'filter-type-select', 'filter-category-select', 'filter-year-select', 'filter-month-select', 'filter-week-select', 'filter-has-receipt'].forEach(id => {
             const el = document.getElementById(id);
             if (el) {
                 el.addEventListener('input', renderTransactions);
                 el.addEventListener('change', renderTransactions);
             }
+        });
+
+        // Period Preset Pills
+        const periodPills = document.querySelectorAll('.tx-period-pill');
+        const customPeriodRow = document.getElementById('tx-custom-period-row');
+        function setTxPeriodFilter(period) {
+            activeTxPeriod = period;
+            periodPills.forEach(btn => {
+                if (btn.dataset.period === period) {
+                    btn.classList.add('active', 'bg-pink-500/25', 'text-pink-200', 'border-pink-500/40');
+                    btn.classList.remove('bg-white/5', 'text-gray-300', 'border-white/10');
+                } else {
+                    btn.classList.remove('active', 'bg-pink-500/25', 'text-pink-200', 'border-pink-500/40');
+                    btn.classList.add('bg-white/5', 'text-gray-300', 'border-white/10');
+                }
+            });
+            if (customPeriodRow) {
+                customPeriodRow.classList.toggle('hidden', period !== 'custom');
+            }
+            renderTransactions();
+        }
+
+        periodPills.forEach(btn => {
+            btn.addEventListener('click', () => setTxPeriodFilter(btn.dataset.period));
+        });
+
+        document.getElementById('btn-reset-tx-filters')?.addEventListener('click', () => {
+            const ids = ['tx-search-input', 'filter-wallet-select', 'filter-type-select', 'filter-category-select', 'filter-year-select', 'filter-month-select', 'filter-week-select'];
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (el.tagName === 'INPUT') el.value = '';
+                else el.value = 'all';
+            });
+            const recChk = document.getElementById('filter-has-receipt');
+            if (recChk) recChk.checked = false;
+            setTxPeriodFilter('all');
         });
 
         // 4. Categories Render (Cards with detailed description of what it holds)
@@ -2714,8 +3014,155 @@
             btn.addEventListener('click', () => setTxType(btn.dataset.type));
         });
 
+        // Receipt Image Compression & Preview Helpers
+        function compressReceiptImage(file, maxDim = 960, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Format gambar tidak valid'));
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        resolve(dataUrl);
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function setTxReceiptPreview(dataUrl) {
+            const hidden = document.getElementById('form-tx-receipt');
+            const box = document.getElementById('tx-receipt-preview-box');
+            const img = document.getElementById('tx-receipt-preview-img');
+            const info = document.getElementById('tx-receipt-preview-info');
+            const sizeBadge = document.getElementById('tx-receipt-size-badge');
+            const btns = document.getElementById('tx-receipt-upload-buttons');
+
+            if (!dataUrl) {
+                clearTxReceiptPreview();
+                return;
+            }
+            if (hidden) hidden.value = dataUrl;
+            if (img) img.src = dataUrl;
+            if (box) box.classList.remove('hidden');
+            if (btns) btns.classList.add('hidden');
+
+            const approxKb = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
+            if (info) info.textContent = `Siap disimpan (${approxKb} KB)`;
+            if (sizeBadge) {
+                sizeBadge.textContent = `${approxKb} KB`;
+                sizeBadge.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function clearTxReceiptPreview() {
+            const hidden = document.getElementById('form-tx-receipt');
+            const box = document.getElementById('tx-receipt-preview-box');
+            const img = document.getElementById('tx-receipt-preview-img');
+            const sizeBadge = document.getElementById('tx-receipt-size-badge');
+            const btns = document.getElementById('tx-receipt-upload-buttons');
+            const f1 = document.getElementById('form-tx-receipt-file');
+            const f2 = document.getElementById('form-tx-receipt-camera');
+
+            if (hidden) hidden.value = '';
+            if (img) img.src = '';
+            if (box) box.classList.add('hidden');
+            if (sizeBadge) sizeBadge.classList.add('hidden');
+            if (btns) btns.classList.remove('hidden');
+            if (f1) f1.value = '';
+            if (f2) f2.value = '';
+        }
+
+        async function handleReceiptFileSelection(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const compressed = await compressReceiptImage(file);
+                setTxReceiptPreview(compressed);
+            } catch (err) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Memproses Struk',
+                    text: err.message,
+                    confirmButtonColor: '#EC4899',
+                    background: '#140c1a',
+                    color: '#fdf2f8'
+                });
+            }
+        }
+
+        document.getElementById('btn-pick-receipt-gallery')?.addEventListener('click', () => {
+            document.getElementById('form-tx-receipt-file')?.click();
+        });
+        document.getElementById('btn-pick-receipt-camera')?.addEventListener('click', () => {
+            document.getElementById('form-tx-receipt-camera')?.click();
+        });
+        document.getElementById('form-tx-receipt-file')?.addEventListener('change', handleReceiptFileSelection);
+        document.getElementById('form-tx-receipt-camera')?.addEventListener('change', handleReceiptFileSelection);
+        document.getElementById('btn-remove-tx-receipt')?.addEventListener('click', clearTxReceiptPreview);
+        document.getElementById('tx-receipt-preview-img')?.addEventListener('click', () => {
+            const src = document.getElementById('form-tx-receipt')?.value;
+            if (!src) return;
+            Swal.fire({
+                imageUrl: src,
+                imageAlt: 'Preview Struk',
+                showConfirmButton: true,
+                confirmButtonText: 'Tutup',
+                confirmButtonColor: '#EC4899',
+                background: '#140c1a',
+                color: '#fdf2f8',
+                customClass: { popup: 'rounded-3xl border border-pink-500/30', image: 'rounded-2xl max-h-[70vh] object-contain' }
+            });
+        });
+
+        window.viewTxReceipt = (txId) => {
+            const tx = allTransactions.find(t => t.id === txId);
+            if (!tx || !tx.receiptUrl) return;
+            Swal.fire({
+                title: '🧾 Bukti Struk Transaksi',
+                html: `<div class="text-xs text-pink-200/80 mb-2"><b>${tx.notes || tx.category || 'Transaksi'}</b> • <span class="font-mono text-pink-300">${formatRupiah(tx.amount)}</span></div><div class="text-[11px] text-gray-400">${formatDateTime(tx.createdAt)}</div>`,
+                imageUrl: tx.receiptUrl,
+                imageAlt: 'Struk Transaksi',
+                showCancelButton: true,
+                confirmButtonText: 'Tutup',
+                cancelButtonText: 'Download Struk',
+                confirmButtonColor: '#EC4899',
+                cancelButtonColor: '#6D28D9',
+                background: '#140c1a',
+                color: '#fdf2f8',
+                customClass: { popup: 'rounded-3xl border border-pink-500/30', image: 'rounded-2xl max-h-[65vh] object-contain' }
+            }).then((res) => {
+                if (res.dismiss === Swal.DismissReason.cancel) {
+                    const a = document.createElement('a');
+                    a.href = tx.receiptUrl;
+                    a.download = `struk-${tx.date || 'transaksi'}-${tx.id}.jpg`;
+                    a.click();
+                }
+            });
+        };
+
         const openAddTxModal = () => {
             formTx.reset();
+            clearTxReceiptPreview();
             document.getElementById('form-tx-id').value = '';
             document.getElementById('modal-tx-title').textContent = 'Catat Transaksi Baru';
             document.getElementById('btn-save-tx').textContent = 'Simpan Transaksi 💖';
@@ -2729,12 +3176,17 @@
             if (!tx) return;
 
             formTx.reset();
+            clearTxReceiptPreview();
             document.getElementById('form-tx-id').value = tx.id;
             document.getElementById('modal-tx-title').textContent = 'Edit Transaksi / Ganti Kategori ✏️';
             document.getElementById('btn-save-tx').textContent = 'Perbarui Transaksi 💖';
             document.getElementById('form-tx-amount').value = tx.amount;
             document.getElementById('form-tx-notes').value = tx.notes || '';
             document.getElementById('form-tx-date').value = tx.date || (tx.createdAt ? new Date(tx.createdAt).toISOString().split('T')[0] : '');
+
+            if (tx.receiptUrl) {
+                setTxReceiptPreview(tx.receiptUrl);
+            }
 
             setTxType(tx.type || 'expense');
 
@@ -2901,6 +3353,7 @@
 
                 // Apply new transaction impact
                 const txId = editId || ('tx_' + Date.now());
+                const receiptUrl = document.getElementById('form-tx-receipt')?.value || null;
 
                 if (type === 'transfer') {
                     const srcId = document.getElementById('form-tx-source-wallet').value;
@@ -2938,6 +3391,7 @@
                         category: 'Transfer Antar-Dompet',
                         notes,
                         date,
+                        receiptUrl,
                         createdAt: editId ? (allTransactions.find(t => t.id === editId)?.createdAt || Date.now()) : Date.now()
                     };
                 } else {
@@ -2983,6 +3437,7 @@
                         category,
                         notes,
                         date,
+                        receiptUrl,
                         goalId: linkedGoalId || null,
                         createdAt: editId ? (allTransactions.find(t => t.id === editId)?.createdAt || Date.now()) : Date.now()
                     };
@@ -2992,6 +3447,7 @@
 
                 modalTx.classList.add('hidden');
                 formTx.reset();
+                clearTxReceiptPreview();
 
                 Swal.fire({
                     icon: 'success',
@@ -3905,6 +4361,35 @@
             if (prev) prev.textContent = `"${val}"`;
         });
 
+        // Custom Profile Logo Upload & Reset Handlers
+        document.getElementById('btn-pick-profile-logo')?.addEventListener('click', () => {
+            document.getElementById('form-profile-logo-file')?.click();
+        });
+
+        document.getElementById('form-profile-logo-file')?.addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const compressedLogo = await compressReceiptImage(file, 256, 0.85);
+                applyAppLogoToUI(compressedLogo);
+            } catch (err) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Memproses Foto',
+                    text: err.message,
+                    confirmButtonColor: '#EC4899',
+                    background: '#140c1a',
+                    color: '#fdf2f8'
+                });
+            }
+        });
+
+        document.getElementById('btn-reset-profile-logo')?.addEventListener('click', () => {
+            applyAppLogoToUI('');
+            const fileInp = document.getElementById('form-profile-logo-file');
+            if (fileInp) fileInp.value = '';
+        });
+
         // Form Submit: Save to Firebase Realtime Database
         formAppProfile?.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -3912,6 +4397,7 @@
             const subtitle = inputProfileSubtitle.value.trim();
             const ownerName = inputProfileOwner.value.trim() || 'Arsinta Chick Alfionita';
             const bio = inputProfileBio.value.trim() || 'Kelola keuangan rapi, hemat, dan terencana ✨';
+            const logoUrl = document.getElementById('form-profile-logo')?.value || '';
 
             if (!title) {
                 Swal.fire({
@@ -3931,6 +4417,7 @@
                     subtitle,
                     ownerName,
                     bio,
+                    logoUrl,
                     updatedAt: Date.now()
                 });
 
@@ -3994,6 +4481,55 @@
                     confirmButtonColor: '#EC4899',
                     background: '#140c1a',
                     color: '#fdf2f8'
+                });
+            }
+        });
+
+        // ==========================================
+        // PWA SERVICE WORKER & INSTALL PROMPT
+        // ==========================================
+        let deferredInstallPrompt = null;
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+        });
+
+        document.getElementById('btn-install-pwa')?.addEventListener('click', async () => {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                if (outcome === 'accepted') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Aplikasi Terpasang! 📱💖',
+                        text: 'Chika Finance sekarang ada di layar utama kamu.',
+                        timer: 1800,
+                        showConfirmButton: false,
+                        background: '#140c1a',
+                        color: '#fdf2f8',
+                        customClass: { popup: 'rounded-3xl border border-pink-500/30' }
+                    });
+                }
+            } else {
+                const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Install ke Layar Utama 📲',
+                    html: isIos
+                        ? 'Di Safari iPhone/iPad: ketuk tombol <b>Share (Kotak Panah Atas)</b> lalu pilih <b>"Add to Home Screen" / "Tambahkan ke Layar Utama"</b> 💖'
+                        : 'Di Chrome/Edge HP atau Laptop: buka menu titik tiga <b>⋮</b> di pojok kanan atas lalu pilih <b>"Install app" / "Tambahkan ke Layar Utama"</b> 💖',
+                    confirmButtonColor: '#EC4899',
+                    confirmButtonText: 'Oke Paham!',
+                    background: '#140c1a',
+                    color: '#fdf2f8',
+                    customClass: { popup: 'rounded-3xl border border-pink-500/30' }
                 });
             }
         });
